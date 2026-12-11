@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
   <!-- Первый запуск -->
   <section id="onboarding" class="screen" hidden>
     <div class="ob-card glass">
@@ -25,7 +26,7 @@
           <button type="button" class="avatar big" data-avatar-pick="a" aria-label="Фото первого"><span>+</span></button>
           <input id="ob-name-a" placeholder="Твоё имя" maxlength="20" autocomplete="off">
         </div>
-        <div class="heart">❤</div>
+        <div class="heart" data-ic="heart"></div>
         <div class="ob-person">
           <button type="button" class="avatar big" data-avatar-pick="b" aria-label="Фото второго"><span>+</span></button>
           <input id="ob-name-b" placeholder="Её имя" maxlength="20" autocomplete="off">
@@ -47,20 +48,22 @@
       <header class="pair-head">
         <div class="pair glass">
           <div class="avatar" data-av="a"></div>
-          <div class="heart small">♥</div>
+          <button class="heart small" id="love" data-ic="heart" aria-label="Отправить сердечко"></button>
           <div class="avatar" data-av="b"></div>
         </div>
-        <div class="names" id="names"></div>
+        <div class="names" id="names"></div><div class="love-n" id="love-n"></div>
         <h2 id="days-big"></h2>
         <div class="muted" id="since"></div>
       </header>
       <div class="island-wrap glass" id="island-wrap">
         <div class="snow" id="snow"></div>
         <div id="island" class="stage" aria-label="Остров"></div>
+        <button class="zoom-out" id="zoom-out" data-ic="zoomOut" aria-label="Отдалить"></button>
+        <div class="island-hint" id="island-hint"><span data-ic="hand"></span>двигай фотки, щипком приближай, тап по домику</div>
       </div>
       <div class="next glass" id="next-card"></div>
       <div class="row-actions">
-        <button class="btn" id="add-memory">+ Воспоминание на остров</button>
+        <button class="btn btn-ic" id="add-memory"><span data-ic="plus"></span>Воспоминание на остров</button>
       </div>
       <div id="memories"></div>
     </section>
@@ -94,7 +97,7 @@
             <button type="button" class="avatar big" data-avatar-pick="a" data-av="a" aria-label="Сменить фото"></button>
             <input id="us-name-a" maxlength="20" autocomplete="off">
           </div>
-          <div class="heart">❤</div>
+          <div class="heart" data-ic="heart"></div>
           <div class="ob-person">
             <button type="button" class="avatar big" data-avatar-pick="b" data-av="b" aria-label="Сменить фото"></button>
             <input id="us-name-b" maxlength="20" autocomplete="off">
@@ -109,12 +112,7 @@
         </label>
         <button class="btn primary" id="us-save">Сохранить</button>
       </div>
-      <div class="glass us-card">
-        <button class="btn" id="export">Сохранить копию (файл)</button>
-        <label class="btn file-btn">Загрузить копию<input type="file" id="import" accept="application/json" hidden></label>
-        <button class="btn danger" id="reset">Начать заново</button>
-      </div>
-    </section>
+</section>
 
     <nav class="tabbar">
       <button data-tab="island" class="active"><img src="img/island.webp" alt="">остров</button>
@@ -127,11 +125,12 @@
   <input type="file" id="avatar-file" accept="image/*" hidden>
   <input type="file" id="memory-file" accept="image/*" hidden>
 
-  <dialog id="dlg" class="glass"></dialog>
+  <dialog id="dlg"></dialog>
   <div id="celebrate" class="celebrate" hidden></div>
   <div id="toast" class="toast" hidden></div>
 
   <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

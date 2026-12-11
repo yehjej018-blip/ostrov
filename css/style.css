@@ -82,7 +82,8 @@ main { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) 
 .float { animation: float 5s ease-in-out infinite !important; }
 @keyframes float { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, -106%); } }
 .snow { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-.snow i { position: absolute; top: -10px; width: 6px; height: 6px; border: 1.5px solid var(--pencil); border-radius: 50%; background: #fff; opacity: .6; animation: fall linear infinite; }
+.snow i { position: absolute; top: -16px; opacity: .55; animation: fall linear infinite; }
+.snow i .ic { width: 100%; height: 100%; display: block; color: var(--faint); }
 @keyframes fall { to { transform: translate(24px, 620px); } }
 
 .mem { background: none; border: 0; padding: 0; cursor: pointer; z-index: 3; }
@@ -177,3 +178,94 @@ dialog h3 { margin: 0 0 6px; font-size: 32px; line-height: 1.05; }
 /* iOS: поля даты и времени не вылезают за карточку */
 input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; text-align: left; min-height: 44px; }
 input::-webkit-date-and-time-value { text-align: left; }
+
+/* ---------- Иконки ---------- */
+.ic { width: 1.25em; height: 1.25em; display: inline-block; vertical-align: -0.25em; color: var(--ink); overflow: visible; }
+.heart .ic { width: 34px; height: 34px; }
+.heart.small { cursor: pointer; padding: 0; }
+.heart.small .ic { width: 22px; height: 22px; }
+.heart.small:active .ic { transform: scale(1.35); }
+.heart .ic, .heart.small .ic { transition: transform .15s; animation: beat 2.4s ease-in-out infinite; }
+@keyframes beat { 0%, 70%, 100% { transform: scale(1); } 78% { transform: scale(1.18); } 86% { transform: scale(.96); } 92% { transform: scale(1.1); } }
+.love-n { font-family: var(--hand); font-size: 18px; color: var(--red); min-height: 4px; line-height: 1; }
+.btn-ic { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-ic .ic { width: 26px; height: 26px; }
+.mile .mi { width: 34px; height: 34px; display: grid; place-items: center; filter: none; }
+.mile .mi .ic { width: 30px; height: 30px; color: var(--pencil); }
+.mile.done .mi .ic, .mile.soon .mi .ic { color: var(--ink); }
+.mile .mc .ic { width: 28px; height: 28px; }
+.l-ic .ic { width: 30px; height: 30px; }
+.mem-row .emo .ic, .emo-big .ic { width: 36px; height: 36px; }
+.emo-big .ic { width: 80px; height: 80px; }
+.cel-emoji .ic { width: 90px; height: 90px; }
+.qa .muted .ic { width: 18px; height: 18px; }
+.icon-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+.icon-pick label { display: grid; place-items: center; height: 52px; border: 2px dashed var(--faint); border-radius: var(--wobble); cursor: pointer; }
+.icon-pick label .ic { width: 30px; height: 30px; }
+.icon-pick label:has(input:checked) { border: 2px solid var(--red); background: var(--red-soft); }
+.icon-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.link-btn { display: block; margin: 12px auto 0; }
+
+/* ---------- Остров: зум, детали, анимации ---------- */
+.island-wrap { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.island-wrap.zoomed { touch-action: none; }
+.stage { transform-origin: 0 0; will-change: transform; }
+.stage.anim { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+.zoom-out { position: absolute; right: 10px; top: 10px; z-index: 6; width: 44px; height: 44px; display: grid; place-items: center; background: #fffdf7; border: 2px solid var(--ink); border-radius: 50%; opacity: 0; pointer-events: none; transform: scale(.7); transition: .25s; box-shadow: 2px 2px 0 rgba(43,39,35,.15); }
+.zoom-out .ic { width: 26px; height: 26px; }
+.island-wrap.zoomed .zoom-out { opacity: 1; pointer-events: auto; transform: none; }
+.island-hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 3px 12px; font-family: var(--hand); font-size: 18px; color: var(--pencil); background: rgba(255,253,247,.85); border: 1.5px dashed var(--faint); border-radius: 20px; pointer-events: none; transition: opacity .5s; animation: hint 2.6s ease-in-out infinite; }
+.island-hint .ic { width: 20px; height: 20px; }
+.island-hint.gone { opacity: 0; }
+@keyframes hint { 50% { transform: translateX(-50%) translateY(-3px); } }
+.stage > .sky, .stage > .smoke, .stage > .glow, .stage > .bfly, .stage > .firefly { position: absolute; pointer-events: none; }
+.cloud { opacity: .75; animation: drift 38s ease-in-out infinite alternate; transform: translate(-50%, -50%); }
+.cloud.c2 { animation-duration: 52s; animation-direction: alternate-reverse; opacity: .55; }
+@keyframes drift { from { transform: translate(-80%, -50%); } to { transform: translate(-10%, -50%); } }
+.bird { transform: translate(0, 0); animation: fly 16s linear infinite; }
+.bird.b2 { animation-duration: 21s; animation-delay: -7s; }
+@keyframes fly { 0% { transform: translate(0, 0) scaleY(1); } 25% { transform: translate(170px, -14px) scaleY(.7); } 50% { transform: translate(340px, 6px) scaleY(1); } 75% { transform: translate(510px, -10px) scaleY(.7); } 100% { transform: translate(680px, 0) scaleY(1); } }
+.moon { transform: translate(-50%, -50%); animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -58%); } }
+.smoke { height: 0; transform: translate(-50%, 0); }
+.smoke i { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1; border: 1.5px solid var(--pencil); border-radius: 50%; opacity: 0; animation: smoke 4.2s ease-out infinite; }
+.smoke i:nth-child(2) { animation-delay: 1.4s; } .smoke i:nth-child(3) { animation-delay: 2.8s; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: .6; } 100% { opacity: 0; transform: translate(18px, -60px) scale(1.6); } }
+.glow { aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,210,110,.45), rgba(255,210,110,0) 65%); animation: flick 3s ease-in-out infinite; mix-blend-mode: multiply; }
+@keyframes flick { 50% { opacity: .7; } 52% { opacity: .9; } }
+.bfly { transform: translate(-50%, -50%); animation: flutter 7s ease-in-out infinite; }
+@keyframes flutter { 0% { transform: translate(-50%, -50%) rotate(-8deg) scaleX(1); } 10% { transform: translate(-40%, -70%) scaleX(.35); } 20% { transform: translate(-20%, -60%) scaleX(1); } 40% { transform: translate(10%, -110%) scaleX(.4) rotate(10deg); } 60% { transform: translate(-30%, -90%) scaleX(1); } 80% { transform: translate(-80%, -40%) scaleX(.4); } 100% { transform: translate(-50%, -50%) rotate(-8deg) scaleX(1); } }
+.firefly { width: 5px; height: 5px; border-radius: 50%; background: #ffd66b; box-shadow: 0 0 8px 3px rgba(255,214,107,.7); animation: ff 4s ease-in-out infinite; }
+@keyframes ff { 0%, 100% { opacity: 0; transform: translate(0, 0); } 40% { opacity: 1; } 60% { opacity: .8; transform: translate(10px, -14px); } }
+.is-night .stage .base { filter: grayscale(1) brightness(.92) contrast(1.1); }
+.d-mailbox.color { filter: grayscale(.6); }
+.wig { animation: wig .5s ease-in-out !important; }
+@keyframes wig { 0%, 100% { transform: translate(-50%, -100%) rotate(0); } 25% { transform: translate(-50%, -100%) rotate(-5deg); } 50% { transform: translate(-50%, -102%) rotate(4deg); } 75% { transform: translate(-50%, -100%) rotate(-2deg); } }
+.mem { touch-action: none; transition: filter .2s; }
+.mem.dragging { z-index: 20; filter: drop-shadow(4px 8px 4px rgba(0,0,0,.25)); }
+.mem.dragging .polaroid, .mem.dragging .board { transform: scale(1.15) rotate(var(--r, 0deg)); }
+.mem .polaroid { transform: rotate(var(--r, -4deg)); transition: transform .2s; }
+.mem .board { transition: transform .2s; }
+.mem .board b { pointer-events: none; }
+
+/* Появление острова при открытии: предметы выпрыгивают по очереди */
+.stage.intro .base { animation: rise .9s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+.stage.intro .obj:not(.float), .stage.intro .mem { animation: popin .55s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.5s + var(--d, 0s)); }
+@keyframes popin { from { opacity: 0; transform: translate(-50%, -60%) scale(.3); } }
+
+.fly-heart { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, -50%); animation: fh 1.5s ease-out both; }
+.fly-heart .ic { width: 1em; height: 1em; }
+@keyframes fh { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1); } }
+
+/* Мелкие правки, чтобы ничего не налезало */
+.toast { white-space: normal; max-width: 88vw; text-align: center; }
+.names { overflow-wrap: anywhere; }
+.mem-row span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.mile .mt { min-width: 0; }
+.mile .mt b { overflow-wrap: anywhere; }
+dialog { overscroll-behavior: contain; }
+.dlg-actions .btn { font-size: 22px; padding: 10px 8px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+.love-n .ic { width: 14px; height: 14px; vertical-align: -2px; }

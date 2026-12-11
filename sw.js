@@ -4,13 +4,14 @@
  * страница и код идут из сети (кэш на случай офлайна), картинки и шрифты из кэша.
  * При изменении файлов достаточно поднять версию CACHE.
  */
-const CACHE = 'ostrov-v4';
+const CACHE = 'ostrov-v5';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/data.js',
   './js/app.js',
+  './js/icons.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/apple-touch-icon-v2.png',
@@ -18,7 +19,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './fonts/caveat-cyr.woff2',
   './fonts/caveat-lat.woff2',
-  ...['island', 'house', 'house2', 'tree', 'bench', 'lamp', 'pond', 'flowers', 'sprout', 'lighthouse', 'swing', 'balloon', 'sign', 'bottle'].map((n) => './img/' + n + '.webp'),
+  ...['island', 'house', 'house2', 'tree', 'bench', 'lamp', 'pond', 'flowers', 'sprout', 'lighthouse', 'swing', 'balloon', 'sign', 'bottle', 'cloud', 'bird', 'butterfly', 'mushrooms', 'cat', 'mailbox', 'moon', 'stones'].map((n) => './img/' + n + '.webp'),
 ];
 
 self.addEventListener('install', (event) => {

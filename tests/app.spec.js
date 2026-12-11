@@ -88,3 +88,32 @@ test('вопрос дня: ответы видны, когда ответили 
   await expect(page.locator('#qday')).toContainText('каток');
   await expect(page.locator('#qday')).toContainText('кино');
 });
+
+test('фотку на острове можно перетащить, позиция сохраняется', async ({ page }) => {
+  await setup(page);
+  await page.click('#add-memory'); await page.fill('#m-title', 'кино'); await page.click('#m-save');
+  const mem = page.locator('#island .mem').first(); await mem.scrollIntoViewIfNeeded();
+  const bb = await mem.boundingBox();
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width / 2 - 50, bb.y + bb.height / 2 - 20, { steps: 6 }); await page.mouse.up();
+  const pos = await page.evaluate(() => JSON.parse(localStorage.getItem('ostrov-v1')).memories[0].pos);
+  expect(pos && pos.x).toBeTruthy();
+  await expect(page.locator('#dlg')).not.toHaveAttribute('open', '');
+});
+
+test('тап по домику приближает, кнопка отдаляет', async ({ page }) => {
+  await setup(page);
+  const house = page.locator('#island .o-house'); await house.scrollIntoViewIfNeeded(); await house.click();
+  await expect(page.locator('#island-wrap')).toHaveClass(/zoomed/);
+  await page.click('#zoom-out');
+  await expect(page.locator('#island-wrap')).not.toHaveClass(/zoomed/);
+});
+
+test('нет эмодзи в вехах и кнопок копии', async ({ page }) => {
+  await setup(page);
+  await expect(page.locator('#export')).toHaveCount(0);
+  await page.click('[data-tab=miles]');
+  const txt = await page.locator('#miles-list').innerText();
+  expect(/[\u{1F300}-\u{1FAFF}\u2744]/u.test(txt)).toBeFalsy();
+  await expect(page.locator('#miles-list .ic').first()).toBeVisible();
+});
