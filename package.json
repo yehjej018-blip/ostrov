@@ -1,0 +1,14 @@
+{
+  "name": "ostrov",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Наш остров: счётчик отношений, который растёт с днями. PWA на чистом JS",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  },
+  "license": "MIT"
+}
