@@ -4,7 +4,7 @@
  * страница и код идут из сети (кэш на случай офлайна), картинки и шрифты из кэша.
  * При изменении файлов достаточно поднять версию CACHE.
  */
-const CACHE = 'ostrov-v3';
+const CACHE = 'ostrov-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const ASSETS = [
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon.svg',
-  './icons/apple-touch-icon.png',
+  './icons/apple-touch-icon-v2.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './fonts/caveat-cyr.woff2',
