@@ -1,10 +1,10 @@
 /**
  * Service Worker: остров открывается и работает без интернета.
  * Стратегия: при установке кладём оболочку приложения в кэш,
- * дальше отдаём из кэша и тихо обновляем его в фоне (stale-while-revalidate).
+ * страница и код идут из сети (кэш на случай офлайна), картинки и шрифты из кэша.
  * При изменении файлов достаточно поднять версию CACHE.
  */
-const CACHE = 'ostrov-v2';
+const CACHE = 'ostrov-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -39,7 +39,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-
+  const url = new URL(request.url);
+  // Код и страница: сначала сеть, чтобы обновления приходили сразу. Без интернета берём из кэша.
+  const fresh = request.mode === 'navigate' || /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(request, { ignoreSearch: true });
@@ -49,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => cached || cache.match('./index.html'));
-      return cached || network;
+      return fresh ? network : cached || network;
     })
   );
 });

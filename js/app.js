@@ -391,5 +391,11 @@
   boot();
   setInterval(() => { if (S.start && !$('#tab-island').hidden) { renderHead(); renderNext(); } }, 60000);
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.__NOW__) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.__NOW__) {
+    navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
+    // новая версия встала: перезагружаем один раз, чтобы сразу показать её
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+  }
 })();
