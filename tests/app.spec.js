@@ -28,9 +28,11 @@ test('данные сохраняются после перезагрузки', 
 
 test('предметы острова открываются по дням', async ({ page }) => {
   await setup(page);
-  const svg = await page.locator('#island').innerHTML();
-  expect(svg).toContain('#d39662'); // домик (100 дней)
+  await expect(page.locator('#island img[src="img/house.webp"]')).toHaveCount(1); // домик (100 дней)
+  await expect(page.locator('#island img[src="img/house2.webp"]')).toHaveCount(0); // второй этаж с 300 дней
   await expect(page.locator('#island .float')).toHaveCount(0); // шар только с 1000 дней
+  await expect(page.locator('#island img[src="img/pond.webp"]')).toHaveClass(/color/); // свежий предмет цветной
+  await expect(page.locator('#island img[src="img/bench.webp"]')).toHaveClass(/bw/); // старый чб
 });
 
 test('воспоминание встаёт табличкой на остров', async ({ page }) => {
@@ -38,7 +40,7 @@ test('воспоминание встаёт табличкой на остров
   await page.click('#add-memory');
   await page.fill('#m-title', 'каток');
   await page.click('#m-save');
-  await expect(page.locator('.mem-tag')).toHaveText(['каток']);
+  await expect(page.locator('#island .mem')).toContainText('каток');
   await expect(page.locator('.mem-row')).toHaveCount(1);
 });
 

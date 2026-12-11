@@ -96,100 +96,62 @@
     save(); boot();
   });
 
-  // ---------- Остров (SVG) ----------
-  const P = (u, v) => [200 + (u - v) * 165, 120 + (u + v) * 82]; // изометрия
+  // ---------- Остров (рисунки-скетчи) ----------
+  // Координаты в системе сцены 560 x 660: остров нарисован с отступом 180 сверху (место под маяк и шар).
+  const ST_W = 560, ST_H = 660, OFF = 180;
+  const T0 = [270, 8], RU = [285, 122], RV = [-265, 117]; // углы ромба на картинке острова
+  const P = (u, v) => [T0[0] + u * RU[0] + v * RV[0], OFF + T0[1] + u * RU[1] + v * RV[1]];
   function season() { const m = new Date(now()).getMonth(); return m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'; }
   function night() { const h = new Date(now()).getHours(); return h >= 18 || h < 7; }
 
-  const SVGI = {
-    sprout: ([x, y]) => `<g><path d="M${x} ${y} q-2 -14 0 -20" stroke="#5fae5a" stroke-width="3" fill="none"/><ellipse cx="${x - 6}" cy="${y - 18}" rx="7" ry="4" fill="#7cd36b" transform="rotate(-25 ${x - 6} ${y - 18})"/><ellipse cx="${x + 6}" cy="${y - 20}" rx="7" ry="4" fill="#8be07a" transform="rotate(25 ${x + 6} ${y - 20})"/></g>`,
-    flowers: ([x, y], w) => [[-14, 0], [0, 6], [12, -2], [-4, -8]].map(([dx, dy], i) => `<g><line x1="${x + dx}" y1="${y + dy}" x2="${x + dx}" y2="${y + dy - 10}" stroke="#5a9" stroke-width="2"/><circle cx="${x + dx}" cy="${y + dy - 12}" r="4" fill="${w ? '#e8eefc' : ['#ff8fb1', '#ffd36b', '#c49bff', '#ff9e6b'][i]}"/></g>`).join(''),
-    bench: ([x, y]) => `<g><rect x="${x - 22}" y="${y - 16}" width="44" height="5" rx="2" fill="#a0673e"/><rect x="${x - 22}" y="${y - 28}" width="44" height="6" rx="2" fill="#b77846"/><rect x="${x - 19}" y="${y - 12}" width="4" height="12" fill="#6b4226"/><rect x="${x + 15}" y="${y - 12}" width="4" height="12" fill="#6b4226"/></g>`,
-    lamp: ([x, y], w, n) => `<g><rect x="${x - 2}" y="${y - 52}" width="4" height="52" fill="#3a3550"/><rect x="${x - 8}" y="${y - 66}" width="16" height="16" rx="3" fill="${n ? '#ffd36b' : '#f3e7c0'}" stroke="#3a3550" stroke-width="2"/>${n ? `<circle cx="${x}" cy="${y - 58}" r="26" fill="url(#glow)"/>` : ''}</g>`,
-    house: ([x, y], w, n, two) => {
-      const wall = '#d39662', wall2 = '#b07343', roof = w ? '#f4f7ff' : '#d4635a', roofSide = w ? '#dbe3fa' : '#b24e46', win = n ? '#ffd36b' : '#cfeaff';
-      const h = two ? 88 : 54;
-      const Lw = (t, hh) => [x - 44 * t, y - 22 * t - hh];
-      const Rw = (t, hh) => [x + 40 * t, y - 20 * t - hh];
-      const q = (...pts) => pts.map((p) => p.join(',')).join(' ');
-      const G = [x - 22, y - 11 - h - 34];
-      const winL = (t1, t2, h1, h2) => `<polygon points="${q(Lw(t1, h1), Lw(t2, h1), Lw(t2, h2), Lw(t1, h2))}" fill="${win}" stroke="#7a4a2a" stroke-width="1.5"/>`;
-      const winR = (t1, t2, h1, h2) => `<polygon points="${q(Rw(t1, h1), Rw(t2, h1), Rw(t2, h2), Rw(t1, h2))}" fill="${win}" stroke="#6b4226" stroke-width="1.5"/>`;
-      return `<g transform="translate(${x} ${y}) scale(.82) translate(${-x} ${-y})">
-        <polygon points="${q(Lw(1, 0), [x, y], [x, y - h], Lw(1, h), G)}" fill="${wall}"/>
-        <polygon points="${q([x, y], Rw(1, 0), Rw(1, h), [x, y - h])}" fill="${wall2}"/>
-        <polygon points="${q([x + 4, y - h + 2], [G[0] + 1, G[1] - 1], [G[0] + 45, G[1] - 23], Rw(1.1, h - 2))}" fill="${roof}"/>
-        <polyline points="${q(Lw(1.04, h - 2), [G[0] + 1, G[1] - 1], [x + 4, y - h + 2])}" fill="none" stroke="${roofSide}" stroke-width="4" stroke-linejoin="round"/>
-        <polygon points="${q(Lw(0.36, 0), Lw(0.64, 0), Lw(0.64, 28), Lw(0.36, 28))}" fill="#6b4226"/>
-        ${winR(0.25, 0.55, 20, 36)} ${winR(0.65, 0.9, 20, 36)}
-        ${two ? winL(0.15, 0.4, 56, 70) + winL(0.6, 0.85, 56, 70) + winR(0.25, 0.55, 54, 70) + winR(0.65, 0.9, 54, 70) + `<polygon points="${q([x, y - 50], Rw(1, 50), Rw(1, 46), [x, y - 46])}" fill="#8a5530"/>` : ''}
-        <rect x="${x + 16}" y="${y - h - 44}" width="9" height="18" fill="#7a5a48"/>
-      </g>`;
-    },
-    tree: ([x, y], w, n) => {
-      const g = w ? ['#2f6d4f', '#eef3ff'] : ['#2f7d4f', '#3d9a62'];
-      const lights = w || new Date(now()).getMonth() === 11 ? [[-10, -30], [8, -40], [-6, -54], [10, -22], [0, -66], [-14, -18]].map(([dx, dy], i) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.4" fill="${['#ffd36b', '#ff8fb1', '#8fd3ff'][i % 3]}"/>`).join('') : '';
-      return `<g><rect x="${x - 3}" y="${y - 10}" width="6" height="12" fill="#6b4226"/>
-        <polygon points="${x - 24},${y - 10} ${x + 24},${y - 10} ${x},${y - 46}" fill="${g[0]}"/>
-        <polygon points="${x - 19},${y - 32} ${x + 19},${y - 32} ${x},${y - 64}" fill="${g[0]}"/>
-        <polygon points="${x - 13},${y - 52} ${x + 13},${y - 52} ${x},${y - 80}" fill="${g[0]}"/>
-        ${w ? `<polygon points="${x - 9},${y - 58} ${x + 9},${y - 58} ${x},${y - 80}" fill="${g[1]}"/><polygon points="${x - 14},${y - 38} ${x + 14},${y - 38} ${x},${y - 56}" fill="${g[1]}" opacity=".85"/>` : ''}
-        ${lights}</g>`;
-    },
-    pond: ([x, y], w) => `<g><ellipse cx="${x}" cy="${y}" rx="40" ry="18" fill="${w ? '#cfe6ff' : '#5fb6e8'}" stroke="${w ? '#fff' : '#3f8fc4'}" stroke-width="3"/>${w ? `<path d="M${x - 20} ${y - 2} q10 -6 20 0 t20 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>` : `<ellipse cx="${x - 12}" cy="${y - 3}" rx="8" ry="3" fill="#bfe9ff" opacity=".6"/>`}</g>`,
-    lighthouse: ([x, y], w, n) => `<g><polygon points="${x - 12},${y} ${x + 12},${y} ${x + 7},${y - 70} ${x - 7},${y - 70}" fill="#f4f4f8"/><rect x="${x - 10}" y="${y - 30}" width="20" height="8" fill="#d4635a"/><rect x="${x - 8}" y="${y - 56}" width="16" height="8" fill="#d4635a"/><rect x="${x - 9}" y="${y - 82}" width="18" height="12" fill="${n ? '#ffd36b' : '#bfe3ff'}"/><polygon points="${x - 11},${y - 82} ${x + 11},${y - 82} ${x},${y - 94}" fill="#d4635a"/>${n ? `<polygon points="${x},${y - 76} ${x + 90},${y - 96} ${x + 90},${y - 56}" fill="#ffd36b" opacity=".18"/>` : ''}</g>`,
-    swing: ([x, y]) => `<g><line x1="${x - 18}" y1="${y}" x2="${x - 12}" y2="${y - 46}" stroke="#6b4226" stroke-width="4"/><line x1="${x + 18}" y1="${y}" x2="${x + 12}" y2="${y - 46}" stroke="#6b4226" stroke-width="4"/><line x1="${x - 14}" y1="${y - 46}" x2="${x + 14}" y2="${y - 46}" stroke="#6b4226" stroke-width="4"/><line x1="${x - 6}" y1="${y - 46}" x2="${x - 6}" y2="${y - 16}" stroke="#ddd" stroke-width="1.5"/><line x1="${x + 6}" y1="${y - 46}" x2="${x + 6}" y2="${y - 16}" stroke="#ddd" stroke-width="1.5"/><rect x="${x - 9}" y="${y - 17}" width="18" height="4" fill="#b77846"/></g>`,
-    balloon: () => `<g class="float"><path d="M330 70 q0 -40 -28 -40 q-28 0 -28 40 q0 22 28 34 q28 -12 28 -34" fill="#ff8fb1"/><path d="M302 30 q-10 30 0 74 M302 30 q10 30 0 74" stroke="#ffd36b" stroke-width="3" fill="none"/><rect x="295" y="110" width="14" height="10" rx="2" fill="#a0673e"/><line x1="292" y1="98" x2="296" y2="110" stroke="#a0673e"/><line x1="312" y1="98" x2="308" y2="110" stroke="#a0673e"/></g>`,
+  // где стоит каждый предмет (u, v на ромбе) и какой он ширины в сцене
+  const PLACE = {
+    sprout: { at: [0.95, 0.55], w: 34 }, flowers: { at: [0.22, 0.88], w: 46 }, bench: { at: [0.3, 0.6], w: 74 },
+    lamp: { at: [0.1, 0.42], w: 34 }, house: { at: [0.22, 0.22], w: 158 }, tree: { at: [0.66, 0.12], w: 88 },
+    pond: { at: [0.72, 0.68], w: 138, dy: 26 }, lighthouse: { at: [0.92, 0.3], w: 50 }, swing: { at: [0.55, 0.98], w: 84 },
   };
-  const SPOTS = { sprout: [0.95, 0.5], flowers: [0.25, 0.9], bench: [0.3, 0.6], lamp: [0.08, 0.45], house: [0.28, 0.22], tree: [0.62, 0.1], pond: [0.72, 0.66], lighthouse: [0.92, 0.25], swing: [0.6, 0.98], balloon: [0, 0] };
-  const MEM_SPOTS = [[0.62, 0.4], [0.2, 0.78], [0.97, 0.8], [0.8, 0.96], [0.12, 0.98], [0.86, 0.44]];
+  const MEM_SPOTS = [[0.48, 0.5], [0.12, 0.95], [0.98, 0.98], [0.3, 0.3], [0.8, 0.46], [0.72, 0.99]];
+  const pct = (x, total) => (x / total * 100).toFixed(2) + '%';
+
+  function isFresh(item, days) {
+    const got = ITEMS.filter((i) => i.day <= days);
+    const last = got[got.length - 1];
+    return (last && last.id === item.id) || days - item.day < 30;
+  }
 
   function renderIsland() {
     const days = daysTogether();
-    const w = season() === 'winter', n = night();
-    const top = w ? ['#f3f6ff', '#dfe7fb'] : season() === 'autumn' ? ['#c9b36a', '#a9944f'] : ['#8fd37a', '#6fb85e'];
     const has = (id) => ITEMS.find((i) => i.id === id).day <= days;
-    const parts = [];
-    parts.push(`<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-      <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5d55"/><stop offset="1" stop-color="#3b2c36"/></linearGradient></defs>`);
-    const [L, T, R, B] = [P(0, 1), P(0, 0), P(1, 0), P(1, 1)];
-    parts.push(`<polygon points="${L} ${B} ${R} 300,300 200,372 100,300" fill="url(#rock)"/>`);
-    parts.push(`<polygon points="${L} ${B} ${B[0]},${B[1] + 16} ${L[0]},${L[1] + 16}" fill="${w ? '#c9d3ee' : '#8a6a4a'}"/>`);
-    parts.push(`<polygon points="${B} ${R} ${R[0]},${R[1] + 16} ${B[0]},${B[1] + 16}" fill="${w ? '#b3bfe0' : '#6f553c'}"/>`);
-    parts.push(`<polygon points="${L} ${T} ${R} ${B}" fill="${top[0]}"/>`);
-    parts.push(`<path d="M${P(0.1, 0.5)} Q${P(0.45, 0.55)} ${P(0.5, 0.95)}" stroke="${top[1]}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>`);
-
-    // предметы, отсортированные по глубине
+    const st = $('#island');
+    const parts = [`<img class="base bw" src="img/island.webp" alt="" style="left:0;top:${pct(OFF, ST_H)};width:100%">`];
     const draw = [];
     ITEMS.forEach((it) => {
-      if (it.id === 'floor2' || it.id === 'balloon' || !has(it.id)) return;
-      const p = P(...SPOTS[it.id]);
-      draw.push({ y: p[1], svg: SVGI[it.id](p, w, n, it.id === 'house' && has('floor2')), id: it.id });
+      if (!has(it.id) || it.id === 'floor2' || it.id === 'balloon') return;
+      const pl = PLACE[it.id];
+      const [x, y] = P(...pl.at);
+      let src = it.id, label = it.name, day = it.day, fresh = isFresh(it, days);
+      if (it.id === 'house' && has('floor2')) { src = 'house2'; const f2 = ITEMS.find((i) => i.id === 'floor2'); label = 'домик со вторым этажом'; day = f2.day; fresh = isFresh(f2, days); }
+      draw.push({ y: y + (pl.dy || 0), html: `<img class="obj ${fresh ? 'color' : 'bw'}" data-item="${esc(label)}" data-day="${day}" src="img/${src}.webp" alt="${esc(label)}" style="left:${pct(x, ST_W)};top:${pct(y + (pl.dy || 0), ST_H)};width:${pct(pl.w, ST_W)}">` });
     });
     S.memories.slice(-MEM_SPOTS.length).forEach((m, i) => {
-      const p = P(...MEM_SPOTS[i]);
-      draw.push({ y: p[1], svg: `<g class="mem" data-mem="${m.id}"><rect x="${p[0] - 2}" y="${p[1] - 26}" width="4" height="26" fill="#6b4226"/><rect x="${p[0] - 14}" y="${p[1] - 40}" width="28" height="20" rx="3" fill="#fff8ec" stroke="#a0673e" stroke-width="2"/>${m.photo ? `<clipPath id="c${m.id}"><rect x="${p[0] - 11}" y="${p[1] - 37}" width="22" height="14" rx="2"/></clipPath><image href="${m.photo}" x="${p[0] - 11}" y="${p[1] - 37}" width="22" height="14" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${m.id})"/>` : `<text x="${p[0]}" y="${p[1] - 26}" font-size="11" text-anchor="middle">${esc(m.emoji || '💗')}</text>`}</g>` });
+      const [x, y] = P(...MEM_SPOTS[i]);
+      const inner = m.photo
+        ? `<span class="polaroid"><img src="${m.photo}" alt=""><b>${esc(m.title)}</b></span>`
+        : `<span class="board"><img src="img/sign.webp" alt=""><b>${esc(m.emoji || '')} ${esc(m.title)}</b></span>`;
+      draw.push({ y, html: `<button class="mem color" data-mem="${m.id}" style="left:${pct(x, ST_W)};top:${pct(y, ST_H)}">${inner}</button>` });
     });
-    draw.sort((a, b) => a.y - b.y).forEach((d) => parts.push(d.svg));
-    if (has('balloon')) parts.push(SVGI.balloon());
-    if (n) parts.push('<g fill="#fff">' + [[40, 30], [120, 16], [260, 24], [360, 40], [80, 70], [340, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" opacity=".8"/>`).join('') + '</g>');
-    $('#island').innerHTML = parts.join('');
-
-    // подписи над воспоминаниями (HTML поверх SVG)
-    $$('.mem-tag').forEach((t) => t.remove());
+    draw.sort((a, b) => a.y - b.y).forEach((d) => parts.push(d.html));
+    if (has('balloon')) parts.push(`<img class="obj float ${isFresh(ITEMS.find((i) => i.id === 'balloon'), days) ? 'color' : 'bw'}" data-item="воздушный шар" data-day="1000" src="img/balloon.webp" alt="" style="left:84%;top:30%;width:${pct(80, ST_W)}">`);
+    st.innerHTML = parts.join('');
+    st.querySelectorAll('[data-item]').forEach((el) => el.addEventListener('click', () => {
+      el.classList.add('peek'); setTimeout(() => el.classList.remove('peek'), 2200);
+      toast(el.dataset.item + ', с ' + el.dataset.day + '-го дня');
+    }));
+    st.querySelectorAll('[data-mem]').forEach((el) => el.addEventListener('click', () => openMemory(el.dataset.mem)));
     const wrap = $('#island-wrap');
-    S.memories.slice(-MEM_SPOTS.length).forEach((m, i) => {
-      const p = P(...MEM_SPOTS[i]);
-      const tag = document.createElement('button');
-      tag.className = 'mem-tag'; tag.dataset.mem = m.id;
-      tag.style.left = (p[0] / 400 * 100) + '%'; tag.style.top = ((p[1] - 48) / 380 * 100) + '%';
-      tag.textContent = m.title;
-      tag.addEventListener('click', () => openMemory(m.id));
-      wrap.appendChild(tag);
-    });
-    wrap.classList.toggle('is-night', n);
+    wrap.classList.toggle('is-night', night());
     wrap.dataset.season = season();
-    $('#snow').hidden = !w;
+    $('#snow').hidden = season() !== 'winter';
   }
 
   function makeSnow() {
@@ -284,8 +246,8 @@
     const icon = { days: '📅', fun: '🎲', year: '🎂', weird: '🛸', first: '❄️' };
     const future = all.filter((m) => m.at > now()).slice(0, 14);
     const past = all.filter((m) => m.at <= now()).reverse();
-    const row = (m, done) => `<button class="mile glass ${done ? 'done' : ''}" data-mile="${esc(m.id)}"><span class="mi">${icon[m.kind]}</span><span class="mt"><b>${esc(m.title)}</b><span class="muted small">${done ? dateRu(m.at) : untilText(m.at) + ', ' + dateRu(m.at)}${m.item ? ' · на острове: ' + esc(m.item) : ''}</span></span><span class="mc">${done ? '✓' : ''}</span></button>`;
-    $('#miles-list').innerHTML = '<h3 class="sub-title">Впереди</h3>' + future.map((m) => row(m, false)).join('') + (past.length ? '<h3 class="sub-title">Уже были</h3>' + past.map((m) => row(m, true)).join('') : '');
+    const row = (m, done, i) => `<button class="mile glass ${done ? "done" : i === 0 ? "soon" : ""}" data-mile="${esc(m.id)}"><span class="mi">${icon[m.kind]}</span><span class="mt"><b>${esc(m.title)}</b><span class="muted small">${done ? dateRu(m.at) : untilText(m.at) + ', ' + dateRu(m.at)}${m.item ? ' · на острове: ' + esc(m.item) : ''}</span></span><span class="mc">${done ? '✓' : ''}</span></button>`;
+    $('#miles-list').innerHTML = '<h3 class="sub-title">Впереди</h3>' + future.map((m, i) => row(m, false, i)).join('') + (past.length ? '<h3 class="sub-title">Уже были</h3>' + past.map((m) => row(m, true)).join('') : '');
     $$('[data-mile]').forEach((b) => b.addEventListener('click', () => {
       const m = all.find((x) => x.id === b.dataset.mile);
       if (m.at <= now()) celebrate(m); else toast(m.title + ': ' + untilText(m.at));
@@ -299,7 +261,7 @@
     const idea = IDEAS[Math.floor(m.at / DAY) % IDEAS.length];
     const conf = Array.from({ length: 36 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${-Math.random() * 3}s;background:${['#ff8fb1', '#c49bff', '#ffd36b', '#8fd3ff'][Math.floor(Math.random() * 4)]}"></i>`).join('');
     el.innerHTML = `<div class="confetti">${conf}</div><div class="cel-inner">
-      <div class="cel-emoji">${m.item ? '🎁' : '✨'}</div>
+      ${celPic(m)}
       ${m.item ? `<div class="chip">Новое на острове: ${esc(m.item)}</div>` : ''}
       <div class="cel-title">${esc(m.title)}</div>
       <div class="muted">${dateRu(m.at)}</div>
@@ -315,6 +277,11 @@
       if (navigator.share) navigator.share({ text }).catch(() => {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Текст скопирован'));
     });
+  }
+  function celPic(m) {
+    const it = m.item && ITEMS.find((i) => i.name === m.item);
+    const src = it ? (it.id === 'floor2' ? 'house2' : it.id) : null;
+    return src ? `<img class="cel-pic color" src="img/${src}.webp" alt="">` : '<div class="cel-emoji">✦</div>';
   }
   function checkNewMiles() {
     const fresh = milestones(S.start).filter((m) => m.at <= now() && !S.seen.includes(m.id));

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Наш остров</title>
-  <meta name="theme-color" content="#0f1230">
+  <meta name="theme-color" content="#f4efe4">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Остров">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
           <button type="button" class="avatar big" data-avatar-pick="a" aria-label="Фото первого"><span>+</span></button>
           <input id="ob-name-a" placeholder="Твоё имя" maxlength="20" autocomplete="off">
         </div>
-        <div class="heart">♥</div>
+        <div class="heart">❤</div>
         <div class="ob-person">
           <button type="button" class="avatar big" data-avatar-pick="b" aria-label="Фото второго"><span>+</span></button>
           <input id="ob-name-b" placeholder="Её имя" maxlength="20" autocomplete="off">
@@ -55,7 +55,7 @@
       </header>
       <div class="island-wrap glass" id="island-wrap">
         <div class="snow" id="snow"></div>
-        <svg id="island" viewBox="0 0 400 380" aria-label="Остров"></svg>
+        <div id="island" class="stage" aria-label="Остров"></div>
       </div>
       <div class="next glass" id="next-card"></div>
       <div class="row-actions">
@@ -75,7 +75,7 @@
     <section id="tab-capsule" class="tab" hidden>
       <h2 class="tab-title">Капсула времени</h2>
       <div class="glass bottle-card">
-        <div class="bottle">⏳</div>
+        <img class="bottle" src="img/bottle.webp" alt="">
         <div id="capsule-head"></div>
       </div>
       <div id="letters"></div>
@@ -93,7 +93,7 @@
             <button type="button" class="avatar big" data-avatar-pick="a" data-av="a" aria-label="Сменить фото"></button>
             <input id="us-name-a" maxlength="20" autocomplete="off">
           </div>
-          <div class="heart">♥</div>
+          <div class="heart">❤</div>
           <div class="ob-person">
             <button type="button" class="avatar big" data-avatar-pick="b" data-av="b" aria-label="Сменить фото"></button>
             <input id="us-name-b" maxlength="20" autocomplete="off">
@@ -116,10 +116,10 @@
     </section>
 
     <nav class="tabbar">
-      <button data-tab="island" class="active"><span>🏝️</span>остров</button>
-      <button data-tab="miles"><span>✨</span>вехи</button>
-      <button data-tab="capsule"><span>💌</span>капсула</button>
-      <button data-tab="us"><span>👫</span>мы</button>
+      <button data-tab="island" class="active"><img src="img/island.webp" alt="">остров</button>
+      <button data-tab="miles"><img src="img/lamp.webp" alt="">вехи</button>
+      <button data-tab="capsule"><img src="img/bottle.webp" alt="">капсула</button>
+      <button data-tab="us"><img src="img/bench.webp" alt="">мы</button>
     </nav>
   </main>
 
